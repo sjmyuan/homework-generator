@@ -1,3 +1,4 @@
+import logging
 import os
 import platform
 from typing import List, Optional
@@ -69,7 +70,14 @@ class PDFRenderer:
             for ws in worksheet_sets:
                 self._render_problems_page(pdf, ws, font_name)
 
-            pdf.output(safe_name)
+            # Suppress fpdf2 font-subsetting noise (e.g. "feat NOT subset")
+            fpdf_logger = logging.getLogger("fpdf")
+            prev_level = fpdf_logger.level
+            fpdf_logger.setLevel(logging.ERROR)
+            try:
+                pdf.output(safe_name)
+            finally:
+                fpdf_logger.setLevel(prev_level)
         except Exception as exc:
             raise RenderingError(f"PDF 渲染失败: {exc}") from exc
 
@@ -87,9 +95,7 @@ class PDFRenderer:
         pdf.set_xy(_MARGIN, _MARGIN)
         pdf.cell(0, 10, title, align="C", new_x="LMARGIN", new_y="NEXT")
 
-    def _render_grid(
-        self, pdf: FPDF, ws: WorksheetSet, font_name: str
-    ) -> None:
+    def _render_grid(self, pdf: FPDF, ws: WorksheetSet, font_name: str) -> None:
         rows = self.config.rows
         cols = self.config.cols
         available_w = _PAGE_WIDTH - 2 * _MARGIN
