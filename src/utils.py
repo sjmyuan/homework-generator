@@ -4,21 +4,25 @@ from typing import List, Optional
 
 class ConfigurationError(Exception):
     """配置参数错误。"""
+
     pass
 
 
 class GenerationError(Exception):
     """题目生成错误。"""
+
     pass
 
 
 class InsufficientProblemsError(GenerationError):
     """题目不足错误：无法生成足够数量的不重复题目。"""
+
     pass
 
 
 class RenderingError(Exception):
     """PDF 渲染错误。"""
+
     pass
 
 

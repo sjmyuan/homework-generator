@@ -6,7 +6,7 @@ from fpdf import FPDF
 
 from .utils import Config, RenderingError, WorksheetSet
 
-_PAGE_WIDTH = 210   # A4 mm
+_PAGE_WIDTH = 210  # A4 mm
 _PAGE_HEIGHT = 297  # A4 mm
 _MARGIN = 15
 _HEADER_HEIGHT = 25
@@ -53,7 +53,9 @@ class PDFRenderer:
             return self._FONT_NAME
         return "Helvetica"
 
-    def render_worksheets(self, worksheet_sets: List[WorksheetSet], output_path: str) -> str:
+    def render_worksheets(
+        self, worksheet_sets: List[WorksheetSet], output_path: str
+    ) -> str:
         # Prevent path traversal
         safe_name = os.path.basename(output_path)
         if not safe_name.lower().endswith(".pdf"):
@@ -66,7 +68,6 @@ class PDFRenderer:
 
             for ws in worksheet_sets:
                 self._render_problems_page(pdf, ws, font_name)
-                self._render_answers_page(pdf, ws, font_name)
 
             pdf.output(safe_name)
         except Exception as exc:
@@ -74,22 +75,21 @@ class PDFRenderer:
 
         return safe_name
 
-    def _render_problems_page(self, pdf: FPDF, ws: WorksheetSet, font_name: str) -> None:
+    def _render_problems_page(
+        self, pdf: FPDF, ws: WorksheetSet, font_name: str
+    ) -> None:
         pdf.add_page()
         self._write_header(pdf, f"数学练习题{_set_suffix(ws.id)}", font_name)
-        self._render_grid(pdf, ws, show_answers=False, font_name=font_name)
-
-    def _render_answers_page(self, pdf: FPDF, ws: WorksheetSet, font_name: str) -> None:
-        pdf.add_page()
-        self._write_header(pdf, f"答案{_set_suffix(ws.id)}", font_name)
-        self._render_grid(pdf, ws, show_answers=True, font_name=font_name)
+        self._render_grid(pdf, ws, font_name=font_name)
 
     def _write_header(self, pdf: FPDF, title: str, font_name: str) -> None:
         pdf.set_font(font_name, style="B", size=14)
         pdf.set_xy(_MARGIN, _MARGIN)
         pdf.cell(0, 10, title, align="C", new_x="LMARGIN", new_y="NEXT")
 
-    def _render_grid(self, pdf: FPDF, ws: WorksheetSet, show_answers: bool, font_name: str) -> None:
+    def _render_grid(
+        self, pdf: FPDF, ws: WorksheetSet, font_name: str
+    ) -> None:
         rows = self.config.rows
         cols = self.config.cols
         available_w = _PAGE_WIDTH - 2 * _MARGIN
@@ -105,13 +105,9 @@ class PDFRenderer:
                 break
             x = _MARGIN + col * cell_w
             y = _MARGIN + _HEADER_HEIGHT + row * cell_h
-            text = (
-                f"{problem.expression} = {problem.result}"
-                if show_answers
-                else f"{problem.expression} ="
-            )
+            text = f"{problem.expression} ="
             pdf.set_xy(x, y)
-            pdf.cell(cell_w, cell_h, text, border=1, align="C")
+            pdf.cell(cell_w, cell_h, text, border=0, align="C")
 
 
 def _set_suffix(set_id) -> str:

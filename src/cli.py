@@ -13,7 +13,9 @@ def parse_args(argv: Optional[List[str]] = None) -> Tuple[Config, bool]:
         prog="math-worksheet-generator",
         description="小学生数学题生成器 - 生成数学练习题 PDF",
     )
-    parser.add_argument("--ops", required=True, help="运算类型，用逗号分隔，如: +,-,*,/")
+    parser.add_argument(
+        "--ops", required=True, help="运算类型，用逗号分隔，如: +,-,*,/"
+    )
     parser.add_argument(
         "--range",
         nargs=2,
@@ -26,7 +28,9 @@ def parse_args(argv: Optional[List[str]] = None) -> Tuple[Config, bool]:
     parser.add_argument("--sets", type=int, default=1, help="份数（默认: 1）")
     parser.add_argument("--rows", type=int, default=5, help="PDF 网格行数（默认: 5）")
     parser.add_argument("--cols", type=int, default=6, help="PDF 网格列数（默认: 6）")
-    parser.add_argument("--output", default="worksheet.pdf", help="输出文件名（默认: worksheet.pdf）")
+    parser.add_argument(
+        "--output", default="worksheet.pdf", help="输出文件名（默认: worksheet.pdf）"
+    )
     parser.add_argument("--preview", action="store_true", help="显示预览后询问是否继续")
 
     args = parser.parse_args(argv)

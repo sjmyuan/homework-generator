@@ -51,7 +51,6 @@ end note
 - **DeduplicationService**: 确保题目不重复
 - **ConstraintValidator**: 验证运算约束（减法非负、除法整除）
 - **PDFLayoutEngine**: A4页面网格布局
-- **AnswerSheetGenerator**: 自动生成答案页
 
 ## 2. 技术栈
 
@@ -89,12 +88,12 @@ class Problem:
 ```python
 class Config:
     operations: list[str]     # 运算类型列表
-    min_value: int           # 数值范围最小值
-    max_value: int           # 数值范围最大值
+    min_value: int           # 计算结果范围最小值
+    max_value: int           # 计算结果范围最大值
     problems_per_set: int    # 每份题数
     number_of_sets: int      # 份数
-    rows: int = 5            # PDF网格行数
-    cols: int = 6            # PDF网格列数
+    rows: int = 5            # PDF布局行数
+    cols: int = 6            # PDF布局列数
 ```
 
 #### WorksheetSet (作业集)
@@ -106,12 +105,12 @@ class WorksheetSet:
 
 ### 运算约束规则
 
-| 运算类型 | 约束条件 | 验证逻辑 |
+| 运算类型 | 约束条件 | 生成逻辑 |
 |----------|----------|----------|
-| 加法 (+) | 无特殊约束 | `result = a + b` |
-| 减法 (-) | 结果非负 | `a >= b` |
-| 乘法 (*) | 无特殊约束 | `result = a * b` |
-| 除法 (/) | 整除且除数非零 | `b != 0 and a % b == 0` |
+| 加法 (+) | 结果在 [min, max] | 先取结果 r，再随机分裂为 a + b = r |
+| 减法 (-) | 结果在 [min, max]，结果非负 | 先取结果 r，再取 b，尔 a = b + r |
+| 乘法 (*) | 结果在 [min, max] | 先取结果 r，再随机选因子对 (a, b)， a×b = r |
+| 除法 (/) | 结果在 [min, max]，整除且除数非零 | 先取结果 r，再取 b，尔 a = b×r |
 
 ## 4. 接口规范
 
@@ -122,7 +121,7 @@ class WorksheetSet:
 math-worksheet-generator [OPTIONS]
 
 --ops OPERATIONS        # 运算类型，如: --ops +,-,*,/
---range MIN MAX         # 数值范围，如: --range 1 100  
+--range MIN MAX         # 计算结果的取值范围，如: --range 1 20
 --count COUNT           # 每份题数（默认: 30）
 --sets SETS             # 份数（默认: 1）
 --rows ROWS             # PDF网格行数（默认: 5）

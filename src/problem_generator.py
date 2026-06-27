@@ -15,19 +15,31 @@ class ProblemGenerator:
         op = random.choice(self.config.operations)
         lo, hi = self.config.min_value, self.config.max_value
 
-        if op == "/":
-            # b must be non-zero and a must be divisible by b
-            b = random.randint(max(lo, 1), hi)
-            k_min = max(1, -(-lo // b))  # ceil(lo / b)
-            k_max = hi // b
-            if k_min > k_max:
-                return None
-            a = b * random.randint(k_min, k_max)
+        if op == "+":
+            # Pick the result first, then split into two positive addends
+            r = random.randint(lo, hi)
+            if r < 2:
+                return None  # Cannot form a + b with a, b >= 1
+            a = random.randint(1, r - 1)
+            b = r - a
+        elif op == "-":
+            # result = a - b = r; pick b freely, derive a = b + r
+            r = random.randint(lo, hi)
+            b = random.randint(0, hi)
+            a = b + r
+        elif op == "*":
+            # Pick result, then choose a divisor pair (a, b) with a*b == r
+            r = random.randint(max(lo, 1), hi)
+            divisors = [i for i in range(1, int(r**0.5) + 1) if r % i == 0]
+            a = random.choice(divisors)
+            b = r // a
+        elif op == "/":
+            # result = a // b = r; pick b freely, derive a = b * r
+            r = random.randint(max(lo, 1), hi)
+            b = random.randint(1, hi)
+            a = b * r
         else:
-            a = random.randint(lo, hi)
-            b = random.randint(lo, hi)
-            if op == "-" and a < b:
-                a, b = b, a
+            return None
 
         result = _compute(a, op, b)
         if result is None:
@@ -38,7 +50,9 @@ class ProblemGenerator:
             return None
 
         self._seen_expressions.add(expression)
-        return Problem(operand1=a, operator=op, operand2=b, result=result, expression=expression)
+        return Problem(
+            operand1=a, operator=op, operand2=b, result=result, expression=expression
+        )
 
     def generate_problems(self, count: int) -> List[Problem]:
         problems: List[Problem] = []

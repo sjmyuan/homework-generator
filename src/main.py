@@ -7,7 +7,12 @@ if __name__ == "__main__" and __package__ is None:
     from src.cli import confirm_generation, parse_args, show_preview
     from src.problem_generator import ProblemGenerator
     from src.pdf_renderer import PDFRenderer
-    from src.utils import ConfigurationError, GenerationError, RenderingError, WorksheetSet
+    from src.utils import (
+        ConfigurationError,
+        GenerationError,
+        RenderingError,
+        WorksheetSet,
+    )
 else:
     from .cli import confirm_generation, parse_args, show_preview
     from .problem_generator import ProblemGenerator

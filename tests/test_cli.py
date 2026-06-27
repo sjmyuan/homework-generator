@@ -19,17 +19,35 @@ class TestParseArgs:
         assert preview is True
 
     def test_custom_count_and_sets(self):
-        config, _ = parse_args(["--ops", "+", "--range", "1", "100", "--count", "20", "--sets", "3"])
+        config, _ = parse_args(
+            ["--ops", "+", "--range", "1", "100", "--count", "20", "--sets", "3"]
+        )
         assert config.problems_per_set == 20
         assert config.number_of_sets == 3
 
     def test_custom_rows_cols(self):
-        config, _ = parse_args(["--ops", "+", "--range", "1", "100", "--rows", "4", "--cols", "5", "--count", "20"])
+        config, _ = parse_args(
+            [
+                "--ops",
+                "+",
+                "--range",
+                "1",
+                "100",
+                "--rows",
+                "4",
+                "--cols",
+                "5",
+                "--count",
+                "20",
+            ]
+        )
         assert config.rows == 4
         assert config.cols == 5
 
     def test_output_filename_sanitized(self):
-        config, _ = parse_args(["--ops", "+", "--range", "1", "10", "--output", "../evil.pdf"])
+        config, _ = parse_args(
+            ["--ops", "+", "--range", "1", "10", "--output", "../evil.pdf"]
+        )
         assert config.output == "evil.pdf"
 
     def test_invalid_operation_raises(self):
@@ -50,7 +68,21 @@ class TestParseArgs:
 
     def test_grid_too_small_raises(self):
         with pytest.raises(ConfigurationError):
-            parse_args(["--ops", "+", "--range", "1", "100", "--rows", "2", "--cols", "2", "--count", "30"])
+            parse_args(
+                [
+                    "--ops",
+                    "+",
+                    "--range",
+                    "1",
+                    "100",
+                    "--rows",
+                    "2",
+                    "--cols",
+                    "2",
+                    "--count",
+                    "30",
+                ]
+            )
 
     def test_all_operations(self):
         config, _ = parse_args(["--ops", "+,-,*,/", "--range", "1", "100"])
