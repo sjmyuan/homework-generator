@@ -16,27 +16,60 @@ class ProblemGenerator:
         lo, hi = self.config.min_value, self.config.max_value
 
         if op == "+":
-            # Pick the result first, then split into two positive addends
-            r = random.randint(lo, hi)
-            if r < 2:
-                return None  # Cannot form a + b with a, b >= 1
-            a = random.randint(1, r - 1)
+            # a + b = r; all of a, b, r must be in [lo, hi]
+            # Since a >= lo and b >= lo, r = a+b >= 2*lo
+            r_lo = 2 * lo
+            if r_lo > hi:
+                return None
+            r = random.randint(r_lo, hi)
+            # a in [lo, r-lo] ensures b = r-a is also in [lo, r-lo]
+            if r - lo < lo:
+                return None
+            a = random.randint(lo, r - lo)
             b = r - a
         elif op == "-":
-            # result = a - b = r; pick b freely, derive a = b + r
-            r = random.randint(lo, hi)
-            b = random.randint(0, hi)
+            # a - b = r; all of a, b, r must be in [lo, hi]; a = b + r
+            # b >= lo and r >= lo => a = b+r >= 2*lo
+            # a <= hi => b <= hi - r; b >= lo => r <= hi - lo
+            r_hi = hi - lo
+            if r_hi < lo:
+                return None
+            r = random.randint(lo, r_hi)
+            b_hi = hi - r
+            if b_hi < lo:
+                return None
+            b = random.randint(lo, b_hi)
             a = b + r
         elif op == "*":
-            # Pick result, then choose a divisor pair (a, b) with a*b == r
-            r = random.randint(max(lo, 1), hi)
-            divisors = [i for i in range(1, int(r**0.5) + 1) if r % i == 0]
+            # a * b = r; all of a, b, r must be in [lo, hi]
+            lo_eff = max(lo, 1)  # factors must be at least 1
+            r_lo = lo_eff * lo_eff
+            if r_lo > hi:
+                return None
+            r = random.randint(r_lo, hi)
+            # Find divisors d of r where both d and r//d are in [lo_eff, hi]
+            divisors = [
+                d for d in range(lo_eff, int(r**0.5) + 1)
+                if r % d == 0 and lo_eff <= r // d <= hi
+            ]
+            if not divisors:
+                return None
             a = random.choice(divisors)
             b = r // a
         elif op == "/":
-            # result = a // b = r; pick b freely, derive a = b * r
-            r = random.randint(max(lo, 1), hi)
-            b = random.randint(1, hi)
+            # a / b = r; all of a, b, r must be in [lo, hi]; a = b * r
+            # b >= 1 (no division by zero), b >= lo
+            b_lo = max(lo, 1)
+            r_lo = max(lo, 1)
+            # a = b*r <= hi => b <= hi//r => r <= hi//b_lo
+            r_hi = hi // b_lo
+            if r_hi < r_lo:
+                return None
+            r = random.randint(r_lo, r_hi)
+            b_hi = hi // r
+            if b_hi < b_lo:
+                return None
+            b = random.randint(b_lo, b_hi)
             a = b * r
         else:
             return None

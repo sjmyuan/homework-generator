@@ -51,18 +51,24 @@ class TestGenerateProblems:
         expressions = [p.expression for p in problems]
         assert len(expressions) == len(set(expressions))
 
-    def test_result_within_range(self):
+    def test_all_values_within_range(self):
         for op in ["+", "-", "*", "/"]:
             gen = ProblemGenerator(
                 _make_config(min_value=2, max_value=20, operations=[op])
             )
             for p in gen.generate_problems(5):
+                assert 2 <= p.operand1 <= 20, (
+                    f"op={op}: operand1 {p.operand1} not in [2, 20] for '{p.expression}'"
+                )
+                assert 2 <= p.operand2 <= 20, (
+                    f"op={op}: operand2 {p.operand2} not in [2, 20] for '{p.expression}'"
+                )
                 assert 2 <= p.result <= 20, (
                     f"op={op}: result {p.result} not in [2, 20] for '{p.expression}'"
                 )
 
     def test_raises_insufficient_problems(self):
-        # With result range [2, 2] for '+', only '1 + 1 = 2' is possible
+        # With range [2, 2] for '+', operands must be >= 2 so a+b >= 4 > 2 = max
         gen = ProblemGenerator(_make_config(min_value=2, max_value=2, operations=["+"]))
         with pytest.raises(InsufficientProblemsError):
             gen.generate_problems(1000)

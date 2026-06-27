@@ -26,8 +26,8 @@ def parse_args(argv: Optional[List[str]] = None) -> Tuple[Config, bool]:
     )
     parser.add_argument("--count", type=int, default=30, help="每份题数（默认: 30）")
     parser.add_argument("--sets", type=int, default=1, help="份数（默认: 1）")
-    parser.add_argument("--rows", type=int, default=5, help="PDF 网格行数（默认: 5）")
-    parser.add_argument("--cols", type=int, default=6, help="PDF 网格列数（默认: 6）")
+    parser.add_argument("--rows", type=int, default=8, help="PDF 网格行数（默认: 5）")
+    parser.add_argument("--cols", type=int, default=5, help="PDF 网格列数（默认: 6）")
     parser.add_argument(
         "--output", default="worksheet.pdf", help="输出文件名（默认: worksheet.pdf）"
     )
@@ -54,11 +54,6 @@ def parse_args(argv: Optional[List[str]] = None) -> Tuple[Config, bool]:
         raise ConfigurationError("份数必须大于 0。")
     if args.rows <= 0 or args.cols <= 0:
         raise ConfigurationError("PDF 网格行列数必须大于 0。")
-    if args.rows * args.cols < args.count:
-        raise ConfigurationError(
-            f"PDF 网格容量 ({args.rows}×{args.cols}={args.rows * args.cols}) "
-            f"小于每份题数 ({args.count})。请调整 --rows/--cols 或减少 --count。"
-        )
 
     # Sanitize output filename to prevent path traversal
     output = os.path.basename(args.output) or "worksheet.pdf"

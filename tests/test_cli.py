@@ -66,23 +66,26 @@ class TestParseArgs:
         with pytest.raises(ConfigurationError):
             parse_args(["--ops", "+", "--range", "-1", "10"])
 
-    def test_grid_too_small_raises(self):
-        with pytest.raises(ConfigurationError):
-            parse_args(
-                [
-                    "--ops",
-                    "+",
-                    "--range",
-                    "1",
-                    "100",
-                    "--rows",
-                    "2",
-                    "--cols",
-                    "2",
-                    "--count",
-                    "30",
-                ]
-            )
+    def test_grid_smaller_than_count_is_allowed(self):
+        # Grid capacity < count is valid; extra problems overflow to additional pages
+        config, _ = parse_args(
+            [
+                "--ops",
+                "+",
+                "--range",
+                "1",
+                "100",
+                "--rows",
+                "2",
+                "--cols",
+                "2",
+                "--count",
+                "30",
+            ]
+        )
+        assert config.problems_per_set == 30
+        assert config.rows == 2
+        assert config.cols == 2
 
     def test_all_operations(self):
         config, _ = parse_args(["--ops", "+,-,*,/", "--range", "1", "100"])

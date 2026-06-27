@@ -86,16 +86,22 @@ class PDFRenderer:
     def _render_problems_page(
         self, pdf: FPDF, ws: WorksheetSet, font_name: str
     ) -> None:
-        pdf.add_page()
-        self._write_header(pdf, f"数学练习题{_set_suffix(ws.id)}", font_name)
-        self._render_grid(pdf, ws, font_name=font_name)
+        rows = self.config.rows
+        cols = self.config.cols
+        page_capacity = rows * cols
+        title = f"数学练习题{_set_suffix(ws.id)}"
+        for page_idx in range(0, len(ws.problems), page_capacity):
+            page_problems = ws.problems[page_idx : page_idx + page_capacity]
+            pdf.add_page()
+            self._write_header(pdf, title, font_name)
+            self._render_grid(pdf, page_problems, font_name=font_name)
 
     def _write_header(self, pdf: FPDF, title: str, font_name: str) -> None:
         pdf.set_font(font_name, style="B", size=14)
         pdf.set_xy(_MARGIN, _MARGIN)
         pdf.cell(0, 10, title, align="C", new_x="LMARGIN", new_y="NEXT")
 
-    def _render_grid(self, pdf: FPDF, ws: WorksheetSet, font_name: str) -> None:
+    def _render_grid(self, pdf: FPDF, problems: list, font_name: str) -> None:
         rows = self.config.rows
         cols = self.config.cols
         available_w = _PAGE_WIDTH - 2 * _MARGIN
@@ -105,10 +111,8 @@ class PDFRenderer:
 
         pdf.set_font(font_name, size=11)
 
-        for idx, problem in enumerate(ws.problems):
+        for idx, problem in enumerate(problems):
             row, col = divmod(idx, cols)
-            if row >= rows:
-                break
             x = _MARGIN + col * cell_w
             y = _MARGIN + _HEADER_HEIGHT + row * cell_h
             text = f"{problem.expression} ="
