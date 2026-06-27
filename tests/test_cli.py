@@ -50,6 +50,12 @@ class TestParseArgs:
         )
         assert config.output == "evil.pdf"
 
+    def test_output_directory_path_preserved(self):
+        config, _ = parse_args(
+            ["--ops", "+", "--range", "1", "10", "--output", "output/worksheet.pdf"]
+        )
+        assert config.output == "output/worksheet.pdf"
+
     def test_invalid_operation_raises(self):
         with pytest.raises(ConfigurationError):
             parse_args(["--ops", "+,x", "--range", "1", "10"])

@@ -1,6 +1,7 @@
 import logging
 import os
 import platform
+from pathlib import Path
 from typing import List, Optional
 
 from fpdf import FPDF
@@ -57,8 +58,9 @@ class PDFRenderer:
     def render_worksheets(
         self, worksheet_sets: List[WorksheetSet], output_path: str
     ) -> str:
-        # Prevent path traversal
-        safe_name = os.path.basename(output_path)
+        # Reject path traversal; allow other relative or absolute paths
+        _p = Path(output_path)
+        safe_name = (_p.name if ".." in _p.parts else str(_p)) or "worksheet.pdf"
         if not safe_name.lower().endswith(".pdf"):
             safe_name += ".pdf"
 

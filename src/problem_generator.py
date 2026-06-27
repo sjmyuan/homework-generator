@@ -23,8 +23,6 @@ class ProblemGenerator:
                 return None
             r = random.randint(r_lo, hi)
             # a in [lo, r-lo] ensures b = r-a is also in [lo, r-lo]
-            if r - lo < lo:
-                return None
             a = random.randint(lo, r - lo)
             b = r - a
         elif op == "-":
@@ -111,8 +109,6 @@ class ProblemGenerator:
         self._seen_expressions = set()
         try:
             return self.generate_problems(count)
-        except InsufficientProblemsError:
-            raise
         finally:
             self._seen_expressions = saved
 

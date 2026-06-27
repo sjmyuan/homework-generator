@@ -1,6 +1,7 @@
 import argparse
 import os
 import sys
+from pathlib import Path
 from typing import List, Optional, Tuple
 
 from .utils import Config, ConfigurationError
@@ -26,8 +27,8 @@ def parse_args(argv: Optional[List[str]] = None) -> Tuple[Config, bool]:
     )
     parser.add_argument("--count", type=int, default=30, help="每份题数（默认: 30）")
     parser.add_argument("--sets", type=int, default=1, help="份数（默认: 1）")
-    parser.add_argument("--rows", type=int, default=8, help="PDF 网格行数（默认: 5）")
-    parser.add_argument("--cols", type=int, default=5, help="PDF 网格列数（默认: 6）")
+    parser.add_argument("--rows", type=int, default=5, help="PDF 网格行数（默认: 5）")
+    parser.add_argument("--cols", type=int, default=6, help="PDF 网格列数（默认: 6）")
     parser.add_argument(
         "--output", default="worksheet.pdf", help="输出文件名（默认: worksheet.pdf）"
     )
@@ -55,8 +56,12 @@ def parse_args(argv: Optional[List[str]] = None) -> Tuple[Config, bool]:
     if args.rows <= 0 or args.cols <= 0:
         raise ConfigurationError("PDF 网格行列数必须大于 0。")
 
-    # Sanitize output filename to prevent path traversal
-    output = os.path.basename(args.output) or "worksheet.pdf"
+    # Reject path traversal; allow other relative or absolute paths
+    _output_path = Path(args.output)
+    if ".." in _output_path.parts:
+        output = _output_path.name or "worksheet.pdf"
+    else:
+        output = args.output or "worksheet.pdf"
 
     config = Config(
         operations=operations,

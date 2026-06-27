@@ -43,7 +43,7 @@ def main() -> None:
     try:
         worksheet_sets = []
         for set_id in range(1, config.number_of_sets + 1):
-            problems = generator.generate_problems(config.problems_per_set)
+            problems = ProblemGenerator(config).generate_problems(config.problems_per_set)
             worksheet_sets.append(
                 WorksheetSet(
                     problems=problems,
